@@ -1,0 +1,515 @@
+\documentclass[11pt]{article}
+\pdfgentounicode=1
+\input{glyphtounicode}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage[hidelinks]{hyperref}
+\IfFileExists{cleveref.sty}{\usepackage[capitalise,nameinlink]{cleveref}}{}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\PP}{\mathbb P}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\CC}{\mathbb C}
+\newcommand{\KK}{\mathbb K}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Ev}{\mathcal E}
+\newcommand{\Fv}{\mathcal F}
+\newcommand{\Bm}{\mathcal B}
+\newcommand{\Vm}{\mathcal V}
+\newcommand{\smin}{s_{\min}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\abs}[1]{\left\lvert #1\right\rvert}
+
+\title{Joint small-ball estimates for least singular values of shifted Gaussian matrices}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be an $n\times n$ matrix with independent standard real or complex Gaussian entries, $M$ a deterministic matrix of operator norm at most $L\sqrt n$, and $z_1,\ldots,z_k$ distinct complex numbers. We prove that $\sqrt n$ times the least singular value of $G+M-z_i\sqrt n\,I$ is at most $\varepsilon_i$ for all $i$ with probability at most
+\[
+C_k(1+L)^{\beta k(k-1)/2}\Bigl(\prod_{i}\varepsilon_i\Big/\prod_{i<j}\min(1,|z_i-z_j|)\Bigr)^{\beta},
+\]
+where $\beta=1$ for real and $\beta=2$ for complex entries. There is no additive error and $C_k$ does not depend on $n$. Lower bounds at small shifts and tolerances show that, for fixed $n\ge k$, the powers of the tolerances, the separations and $L$ cannot be improved in general. We deduce bounds at nonreal shifts of real matrices, negative moment bounds, and moment bounds for the area of pseudospectra.
+\end{abstract}
+
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 60B20; Secondary 15A18, 15B52.
+
+\noindent\textit{Keywords.} Least singular value, small-ball probability, Gaussian matrix, pseudospectrum, smoothed analysis.
+
+\section{Introduction}\label{sec:intro}
+\phantomsection\label{nt:setup}
+Let $G$ be an $n\times n$ matrix with independent standard Gaussian entries. In the real case the entries have the law $N(0,1)$ and we put $\beta=1$; in the complex case they have the law of $(X_1+\mathrm iX_2)/\sqrt2$ with independent $X_1,X_2\sim N(0,1)$ and we put $\beta=2$. Let $M$ be a deterministic complex $n\times n$ matrix with $\norm M\le L\sqrt n$, where $\norm\cdot$ is the operator norm and $L\ge0$. The matrix $I$ is the identity. We write $\smin$ for the least singular value and, for $z\in\CC$,
+\begin{equation}\label{eq:X}
+X(z)=\sqrt n\,\smin(G+M-z\sqrt n\,I).
+\end{equation}
+The lower tail of $X(z)$ controls how close $z$ is to the spectrum of $(G+M)/\sqrt n$ in a stable sense, and with it condition numbers and pseudospectra.
+
+At one point the tail is well understood. Edelman~\cite{Ede} computed the distribution of the least singular value of $G$, Sankar, Spielman and Teng~\cite{SST} bounded it for real $G$ uniformly over the deterministic part, and in the complex case one may take $M=0$ as the worst case. This follows from a trace inequality of \'Sniady~\cite[Theorem~4]{Sni}, which compares on a suitable coupling the sums of any nondecreasing function over the singular values with and without $M$. For $M=0$ and independent and identically distributed centred subgaussian entries Rudelson and Vershynin~\cite{RV} proved the corresponding estimate with an additive error that is exponentially small in $n$, and Tao and Vu~\cite{TV} treated general entries with a deterministic mean, obtaining polynomial bounds that depend on the norm of the mean. Sharper one-point bounds for Gaussian matrices near the edge of the spectrum are due to Cipolloni, Erd\H{o}s and Schr\"oder~\cite{CES20,CES22}, and M.~Shcherbina and T.~Shcherbina~\cite{SS} proved optimal tail bounds near the edge for a wide class of deformations of the complex Ginibre ensemble.
+
+\phantomsection\label{nt:han}At two points, Han~\cite{Han} considered a matrix $A$ whose entries are independent and identically distributed centred subgaussian real variables of variance one, and proved for real $\lambda_1,\lambda_2\in[-4\sqrt n,4\sqrt n]$ that
+\[
+\PP\bigl\{\smin(A-\lambda_iI)\le\varepsilon n^{-1/2},\ i=1,2\bigr\}\le \frac{C\sqrt n\,\varepsilon^2}{|\lambda_1-\lambda_2|}+e^{-cn},
+\]
+(The threshold $\varepsilon n^{-1/2}$ is the one in the abstract of~\cite{Han}; Theorem~1.5 there is printed with $\varepsilon$ in its place.) For complex entries whose real and imaginary parts are independent copies of such a variable, Theorem~1.9 of~\cite{Han} gives the bound $Cn\varepsilon^4/|\lambda_1-\lambda_2|^2+e^{-cn}$ for complex $\lambda_1,\lambda_2$ of modulus at most $8\sqrt n$. For two nonreal shifts $\lambda_1,\lambda_2$ of a real matrix he notes that the bound should ideally be of order $\varepsilon^4$, with a leading factor depending on $\operatorname{Im}\lambda_1$, $\operatorname{Im}\lambda_2$, $\operatorname{Im}(\lambda_1-\lambda_2)$ and $\operatorname{Re}(\lambda_1-\lambda_2)$; this case is not treated there. A conference abstract of Han~\cite{HanT} announces estimates at several shifts for combinatorial random matrices, without density assumptions. For symmetric matrices, which are not covered here, estimates of product form at separated points in the bulk of the spectrum are also due to Han~\cite{HanS,HanB}.
+
+For Gaussian matrices the product bound holds at any number of shifts, for every deterministic $M$ of norm $O(\sqrt n)$, with no additive error.
+
+\phantomsection\label{nt:Delta}Fix distinct $z_1,\ldots,z_k\in\CC$, write $[k]=\{1,\ldots,k\}$, and for $S\subseteq[k]$ put
+\[
+\rho_{ij}=\min(1,\abs{z_i-z_j}),\qquad \Delta(S)=\prod_{\substack{i,j\in S\\ i<j}}\rho_{ij},\qquad \theta=\beta k(k-1)/2,
+\]
+with empty products equal to one.
+
+\begin{theorem}\label{thm:main}
+For every positive integer $k$ there is a finite constant $C_k$ such that for all $n\ge1$, all $L\ge0$, all $M$ with $\norm M\le L\sqrt n$, all distinct $z_1,\ldots,z_k\in\CC$ and all $0<\varepsilon_i\le1$,
+\begin{equation}\label{eq:main}
+\PP\bigl\{X(z_i)\le\varepsilon_i\text{ for every }i\in[k]\bigr\}\le C_k(1+L)^{\theta}\Bigl(\frac{\prod_{i=1}^k\varepsilon_i}{\Delta([k])}\Bigr)^{\beta}.
+\end{equation}
+\end{theorem}
+
+Since the events in \eqref{eq:main} only shrink when shifts are added, the bound for any nonempty $S\subseteq[k]$, with $\Delta(S)$ and $|S|$ in place of $\Delta([k])$ and $k$, holds for the same probability as well; when two shifts are very close one of these smaller sets gives the better estimate.
+
+\phantomsection\label{nt:lower}Let $J$ be the $n\times n$ nilpotent Jordan block, with ones directly above the diagonal.
+
+\begin{theorem}\label{thm:lower}\phantomsection\label{nt:eta}
+Let $n\ge k\ge1$. There are $\eta\in(0,1/4]$ and $c>0$, depending only on $n$ and $k$, with the following property. Let either $M=L\sqrt n\,J$ with $L\ge1$, or $M=0$ and $L=1$. Let $z_1,\ldots,z_k$ be distinct with $\abs{z_i}\le\eta$, and let
+\begin{equation}\label{eq:range}
+0<\varepsilon_i\le\eta L^{-(k-1)}\prod_{j\ne i}\abs{z_i-z_j}.
+\end{equation}
+In the real case assume in addition that the set of shifts is closed under conjugation and that $\varepsilon_i=\varepsilon_j$ when $z_j=\overline{z_i}$. Then
+\[
+\PP\bigl\{X(z_i)\le\varepsilon_i\text{ for every }i\in[k]\bigr\}\ge c\Bigl(L^{k(k-1)/2}\frac{\prod_i\varepsilon_i}{\Delta([k])}\Bigr)^{\beta}.
+\]
+\end{theorem}
+
+For these shifts $\Delta([k])=\prod_{i<j}\abs{z_i-z_j}$. Hence, for fixed $n\ge k$ and in the range \eqref{eq:range}, the powers of the tolerances, of the separations and of $L$ in \cref{thm:main} cannot be improved in general. Since $c$ depends on $n$, no sharpness that is uniform in $n$ follows. For $k=2$ and $M=0$ the right side of \eqref{eq:main} has the same order as the main terms of Han's two estimates, which hold for the much larger class of subgaussian entries. \Cref{sec:cons} states consequences, among them a bound of order $\varepsilon^4$ at two nonreal shifts of a real matrix.
+
+The proof of \cref{thm:main} uses one row of the matrix for all shifts at once. As in~\cite{SST,RV}, one row is played against the span of the others. Orthogonal invariance allows us to assume that the first coordinate of each of the $k$ left singular vectors is not small (\cref{sec:rot}). Conditionally on the other rows, the unit vectors annihilated by those rows are approximate eigenvectors of $(G+M)/\sqrt n$, and the first row has to satisfy $k$ approximate linear equations. Its Gaussian density gives the bound provided these vectors span a parallelepiped of large volume. Polynomial interpolation shows that approximate eigenvectors at separated points do so (\cref{sec:interp}), and \cref{sec:row} completes the proof. \Cref{sec:lower} proves \cref{thm:lower}. Open problems are in \cref{sec:open} and numerical illustrations in \cref{sec:num}.
+
+\section{Consequences}\label{sec:cons}
+If $G$ and $M$ are real, then $X(\overline z)=X(z)$, so a nonreal shift may be listed together with its conjugate.
+
+\begin{corollary}\label{cor:real}\phantomsection\label{nt:Z}
+Let $G$ be real Gaussian and $M$ real with $\norm M\le L\sqrt n$. Let $Z=\{z_1,\ldots,z_k\}$ consist of nonreal numbers such that $z_i\ne z_j$ and $z_i\ne\overline{z_j}$ for $i\ne j$. Then for $0<\varepsilon_i\le1$,
+\[
+\PP\bigl\{X(z_i)\le\varepsilon_i\text{ for all }i\bigr\}\le C_{2k}(1+L)^{k(2k-1)}\frac{\prod_i\varepsilon_i^2}{\Delta_Z},
+\]
+where
+\[
+\Delta_Z=\prod_{i}\min(1,2\abs{\operatorname{Im}z_i})\prod_{i<j}\min(1,\abs{z_i-z_j})^2\min(1,\abs{z_i-\overline{z_j}})^2 .
+\]
+\end{corollary}
+\begin{proof}
+Apply \cref{thm:main} to the $2k$ distinct shifts $z_1,\ldots,z_k,\overline{z_1},\ldots,\overline{z_k}$, giving $z_i$ and $\overline{z_i}$ the same tolerance.
+\end{proof}
+
+For $k=1$ this reads $\PP\{X(z)\le\varepsilon\}\le C_2(1+L)\varepsilon^2/\min(1,2\abs{\operatorname{Im}z})$. At one nonreal shift, bounds of order $\varepsilon^2/\abs{\operatorname{Im}z}$ with a real deterministic part are already known: with a prefactor that grows polynomially in $n$, for every such part and $n\ge7$, in~\cite[Theorem~1.5G]{BGKS24}; and with a factor that is only logarithmic in $n$ and $\varepsilon$, when that part has bounded norm and the random entries are independent and identically distributed with bounded density and finite moments, the Gaussian case included, in~\cite[Theorem~2.13, equation~(2.28)]{EJ}. Here there is no logarithm, and the norm of $M$ enters only through the factor $1+L$. The bound for $k=1$ may also be compared with the faster decay, at nonreal shifts, of the tail of the condition number of the real Ginibre ensemble found in~\cite{CES22}. For $k=2$ it is a bound of order $\varepsilon_1^2\varepsilon_2^2$ of the kind asked for in~\cite{Han}, for Gaussian entries. \Cref{thm:lower} shows that the dependence on the imaginary parts and differences is correct for small shifts. Tail bounds for the next smallest singular values at a single shift are in~\cite[Theorems~2.10 and~2.11]{EJ}, a different question from several shifts.
+
+On the real axis, \cref{thm:main} gives for instance, for real $G$ and $M=0$,
+\[
+\PP\bigl\{\max\bigl(X(-\tfrac12),X(0),X(\tfrac12)\bigr)\le\varepsilon\bigr\}\le 4C_3\,\varepsilon^3\qquad(n\ge1,\ 0<\varepsilon\le1),
+\]
+since here $\Delta([3])=1/4$.
+
+\begin{corollary}\label{cor:moments}\phantomsection\label{nt:mom}
+Let $0<p<\beta$. Under the assumptions of \cref{thm:main},
+\[
+\EE\prod_{i=1}^k\max\bigl(1,X(z_i)^{-1}\bigr)^{p}\le C_{k,p}\frac{(1+L)^{\theta}}{\Delta([k])^{\beta}}
+\]
+with $C_{k,p}$ depending only on $k$ and $p$.
+\end{corollary}
+\begin{proof}
+If $0<x<1$ then $x^{-p}=1+p\int_x^1t^{-p-1}\,dt$. The left side is at most the sum over $S\subseteq[k]$ of $\EE\prod_{i\in S}X(z_i)^{-p}\ind\{X(z_i)<1\}$. Expand each factor by this identity and apply \cref{thm:main} to the shifts in $S$, with tolerance $t_i$ where the integral is taken and tolerance $1$ otherwise. As $p\int_0^1t^{\beta-p-1}\,dt=p/(\beta-p)$ and $\Delta(S)\ge\Delta([k])$, the sum is finite and has the stated form.
+\end{proof}
+
+\begin{remark}\label{rem:smoothed}\phantomsection\label{nt:sm}
+\Cref{thm:main} can be read as a statement in smoothed analysis. Let $A_0$ be a deterministic complex matrix and $\sigma>0$. Applying \cref{thm:main} to $M=\sqrt n\,A_0/\sigma$ and the shifts $z_i/\sigma$ gives
+\[
+\PP\Bigl\{\smin\Bigl(A_0+\sigma\frac{G}{\sqrt n}-z_iI\Bigr)\le\frac{\sigma\varepsilon_i}{n}\ \forall i\Bigr\}\le C_k\Bigl(1+\frac{\norm{A_0}}{\sigma}\Bigr)^{\theta}\Bigl(\frac{\prod_i\varepsilon_i}{\prod_{i<j}\min(1,\abs{z_i-z_j}/\sigma)}\Bigr)^{\beta}.
+\]
+Perturbations of this kind regularise the Brown measure~\cite{Sni}, make every matrix nearly diagonalisable with control of the eigenvector condition number~\cite{BKMS,JSS}, and drive fast diagonalisation algorithms~\cite{BGKS20}; see also~\cite{BGKS24} for overlaps and eigenvalue gaps under such noise.
+\end{remark}
+
+\phantomsection\label{nt:area}For complex $G$ let $\Lambda_\varepsilon=\{z\in\CC:\smin((G+M)/\sqrt n-z)\le\varepsilon/n\}$, which is the set where $X(z)\le\varepsilon$. Let $D_r$ be the closed disc of radius $r$ about $0$ and $\abs\cdot$ the Lebesgue measure on $\CC$.
+
+\begin{proposition}\label{prop:area}\phantomsection\label{nt:prop}
+Let $G$ be complex Gaussian, $\norm M\le L\sqrt n$, $r>0$ and $0<\varepsilon\le1$. There is $C_r$, depending only on $r$, such that
+\[
+\EE\abs{\Lambda_\varepsilon\cap D_r}\le C_r\varepsilon^2,\qquad
+\EE\abs{\Lambda_\varepsilon\cap D_r}^2\le C_r(1+L)^2\varepsilon^4\log\frac{e}{\varepsilon}.
+\]
+If $M=0$ and $n\ge2$ is fixed, there are $c_{n,r}>0$ and $\varepsilon_0>0$ with $\EE\abs{\Lambda_\varepsilon\cap D_r}^2\ge c_{n,r}\,\varepsilon^4\log(e/\varepsilon)$ for $0<\varepsilon<\varepsilon_0$.
+\end{proposition}
+\begin{proof}
+The first bound follows from $\EE\abs{\Lambda_\varepsilon\cap D_r}=\int_{D_r}\PP\{X(z)\le\varepsilon\}\,dz$ and \cref{thm:main} with $k=1$. The second moment is the integral of $\PP\{X(z)\le\varepsilon,\,X(w)\le\varepsilon\}$ over $(z,w)\in D_r^2$. Let $d=(1+L)\varepsilon$. On the set $\abs{z-w}<d$, which has measure at most $\pi^2r^2d^2$, use the one-point bound $C_1\varepsilon^2$. On its complement use \eqref{eq:main} with $k=2$, namely $C_2(1+L)^2\varepsilon^4/\min(1,\abs{z-w})^2$, and note that for each $z\in D_r$,
+\[
+\int_{\{w\in D_r:\abs{z-w}\ge d\}}\frac{dw}{\min(1,\abs{z-w})^{2}}\le 2\pi\log^+\frac{1}{d}+\pi r^2,
+\]
+with $\log^+x=\max(\log x,0)$. Since $d\ge\varepsilon$, this gives the second bound. For the lower bound let $\eta,c$ be as in \cref{thm:lower} for $k=2$ and $\ell=\min(r,\eta)$. If $\abs z,\abs w\le\ell$ and $\abs{z-w}\ge\varepsilon/\eta$, then $\PP\{X(z)\le\varepsilon,\,X(w)\le\varepsilon\}\ge c\,\varepsilon^4/\abs{z-w}^2$. Integrating over $\abs z\le\ell/2$ and $\varepsilon/\eta\le\abs{w-z}\le\ell/2$ gives at least $c\,\varepsilon^4\,\pi(\ell/2)^2\,2\pi\log(\ell\eta/(2\varepsilon))$.
+\end{proof}
+
+The logarithm is consistent with what is known about eigenvector overlaps. As $\varepsilon\to0$, $\abs{\Lambda_\varepsilon\cap D_r}/\varepsilon^2$ is governed by the sum over the eigenvalues in $D_r$ of the squared eigenvalue condition numbers, that is of the diagonal overlaps studied by Chalker and Mehlig~\cite{CM}, and the limit law of a diagonal overlap in the bulk of the complex Ginibre ensemble has infinite second moment~\cite{BD,Fyo}.
+
+\section{Rotating to a common row}\label{sec:rot}
+\phantomsection\label{nt:rot}Put $a=1/(16k)$. Let $\Ev_M$ be the event in \eqref{eq:main}, and let $\Fv_M$ be the part of $\Ev_M$ on which for every $i$ some unit left singular vector $u_i$ of $Z_i=G+M-z_i\sqrt n\,I$ for its least singular value satisfies $\abs{(u_i)_1}\ge a/\sqrt n$. The set $\Fv_M$ is measurable, as one may maximise the first coordinate over the unit sphere of the least left singular subspace.
+
+\begin{lemma}\label{lem:rot}
+$\displaystyle\PP(\Ev_M)\le 2\sup_{\norm{M'}\le L\sqrt n}\PP(\Fv_{M'})$.
+\end{lemma}
+\begin{proof}
+\phantomsection\label{nt:rotp}Let $Q$ be a uniformly distributed orthogonal $n\times n$ matrix independent of $G$. The matrix $QGQ^{T}$ has the law of $G$ and is independent of $Q$, and
+\[
+Q(G+M-z_i\sqrt n\,I)Q^{T}=QGQ^{T}+QMQ^{T}-z_i\sqrt n\,I .
+\]
+Singular values are unchanged and left singular vectors $u_i$ become $Qu_i$. On $\Ev_M$ choose one left singular vector $u_i$ for each $i$, as a measurable function of $G$. The first row of $Q$ has the law of $g^{T}/\norm g$ for a standard Gaussian vector $g\in\RR^n$. By Markov's inequality, $\norm g\le2\sqrt n$ with probability at least $3/4$. One of the real and imaginary parts of $u_i$, say $x$, has norm at least $1/\sqrt2$, and therefore $\PP\{\abs{g^{T}u_i}<2a\}\le\PP\{\abs{g^{T}x}<2a\}\le4a/\sqrt\pi$. Since $1/4+4ak/\sqrt\pi<1/2$, with probability at least $1/2$ we have $\abs{(Qu_i)_1}=\abs{g^{T}u_i}/\norm g\ge a/\sqrt n$ for all $i$. Hence
+\[
+\tfrac12\PP(\Ev_M)\le\PP\{\text{$QGQ^{T}$ belongs to $\Fv_{QMQ^{T}}$}\}.
+\]
+Conditioning on $Q$ and using that $\norm{QMQ^{T}}=\norm M$ gives the claim.
+\end{proof}
+
+\section{The volume of approximate eigenvectors}\label{sec:interp}
+\phantomsection\label{nt:interp}This section is deterministic. It shows that unit vectors which are approximate eigenvectors of a bounded matrix at separated points span a parallelepiped whose volume is bounded below by the product of the separations. For a matrix $V$ with columns $v_i$ let $\vol(V)=\det(V^*V)^{1/2}$. Let $B\ge0$, $R=2(B+1)$, $\lambda_{ij}=\rho_{ij}/R$, and for $S\subseteq[k]$
+\[
+d_i(S)=\prod_{j\in S\setminus\{i\}}\lambda_{ij}\quad(i\in S),\qquad D(S)=\prod_{\substack{i,j\in S\\ i<j}}\lambda_{ij}.
+\]
+
+\begin{lemma}\label{lem:interp}
+Let $A$ be a matrix with $\norm A\le B$, let $\abs{z_i}\le B+1$, and suppose that unit vectors $v_i$, $i\in S$, satisfy
+\[
+\norm{(A-z_iI)v_i}\le \frac{d_i(S)}{2k^2}.
+\]
+Then $\vol((v_i)_{i\in S})\ge2^{-\abs S}D(S)$.
+\end{lemma}
+\begin{proof}
+\phantomsection\label{nt:interpp}Let $T\subseteq S$ be nonempty; then $d_j(S)\le d_j(T)$ for $j\in T$, because $\lambda_{ij}\le1$. Take complex numbers $\alpha_j$, put $w=\sum_{j\in T}\alpha_jv_j$, choose $i\in T$ maximising $\mu_T=\abs{\alpha_i}d_i(T)$, and let
+\[
+p_i(x)=\prod_{\ell\in T\setminus\{i\}}\frac{x-z_\ell}{R}.
+\]
+Each factor $(A-z_\ell I)/R$ has norm at most one and each number $(z_j-z_\ell)/R$ has modulus at most one. Replacing the factors one at a time gives
+\[
+\norm{p_i(A)v_j-p_i(z_j)v_j}\le\frac{\abs T-1}{R}\norm{(A-z_jI)v_j}.
+\]
+Here $p_i(z_j)=0$ for $j\in T\setminus\{i\}$, while $\abs{p_i(z_i)}\ge d_i(T)$. Writing $p_i(A)w=\alpha_ip_i(z_i)v_i+\sum_{j\in T}\alpha_j(p_i(A)-p_i(z_j))v_j$ and using $\norm{p_i(A)}\le1$ we obtain
+\[
+\mu_T\le\norm w+\frac{\abs T-1}{2Rk^2}\sum_{j\in T}\abs{\alpha_j}d_j(T)\le\norm w+\frac{\mu_T}{2}.
+\]
+Now order $S$ arbitrarily, let $T$ be an initial segment with last element $j$, and take $\alpha_j=1$. Then $\mu_T\ge d_j(T)$, so the distance from $v_j$ to the span of the preceding vectors is at least $d_j(T)/2$. The volume is the product of these distances, and in the product of the numbers $d_j(T)$ each pair occurs once.
+\end{proof}
+
+\section{One random row}\label{sec:row}
+\phantomsection\label{nt:row}Let $M'$ satisfy $\norm{M'}\le L\sqrt n$, let $A=(G+M')/\sqrt n$, let $r$ and $\mu$ be the first rows of $G$ and of $M'$, and let $H$ be the matrix of the other rows of $G$. From now on $Z_i=G+M'-z_i\sqrt n\,I$. Choose, as a measurable function of $H$, a unit vector $v_i$ in the kernel of $Z_i$ with its first row removed. Then $Z_iv_i$ is supported on the first coordinate, and it equals $(rv_i-q_i)$ times the first basis vector, where $q_i=z_i\sqrt n\,(v_i)_1-\mu v_i$ depends only on $H$. On $\Fv_{M'}$,
+\[
+\frac{a}{\sqrt n}\abs{rv_i-q_i}\le\abs{u_i^*Z_iv_i}\le\norm{Z_i^*u_i}=\smin(Z_i)\le\frac{\varepsilon_i}{\sqrt n},
+\]
+so that
+\begin{equation}\label{eq:constraints}
+\abs{rv_i-q_i}\le\frac{\varepsilon_i}{a},\qquad\norm{(A-z_iI)v_i}\le\frac{\varepsilon_i}{a\sqrt n}.
+\end{equation}
+
+\begin{lemma}\label{lem:row}\phantomsection\label{nt:rowl}
+Fix $H$, $M'$ and $B\ge1$, let $R=2(B+1)$, and let $r$ have independent Gaussian entries, real or complex according to the case, of variance $\kappa\in\{1,2\}$. The probability over $r$ that $\Fv_{M'}$ occurs and $\norm A\le B$ is at most
+\[
+K_kR^{\theta}\,\Pi,\qquad\Pi=\Bigl(\frac{\prod_{i}\varepsilon_i}{\Delta([k])}\Bigr)^{\beta},
+\]
+with $K_k$ depending only on $k$.
+\end{lemma}
+\begin{proof}
+\phantomsection\label{nt:rowp}If no $r$ realises the event there is nothing to prove. A realising $r$ gives $\abs{z_i}\le\norm A+\smin(A-z_iI)\le B+\varepsilon_i/n\le B+1$. Start with $S=[k]$ and remove, one at a time, an index $i\in S$ with $\varepsilon_i>a\,d_i(S)/(2k^2)$, until none is left. Each removal multiplies $\prod_{j\in S}\varepsilon_j/D(S)$ by $d_i(S)/\varepsilon_i<2k^2/a$. Let $S$ be the final set and $s=\abs S$. For a realising $r$, \eqref{eq:constraints} and \cref{lem:interp} show that $V=(v_i)_{i\in S}$ has $\vol(V)\ge2^{-s}D(S)$. This is a property of $H$ alone, so we may use the whole law of $r$ to bound the probability of the first inequalities in \eqref{eq:constraints} for $i\in S$.
+
+In the complex case $rV$ is a centred Gaussian vector in $\CC^s$ whose density is bounded by $\pi^{-s}/\vol(V)^2$. Integrating over the product of the discs gives at most $\prod_{i\in S}(\varepsilon_i/a)^2/\vol(V)^2$. In the real case write each column $v_i$ as $x_i+\mathrm iy_i$. Expanding $v_{i_1}\wedge\cdots\wedge v_{i_s}$ gives $2^s$ wedge products of the real vectors $x_i,y_i$ with coefficients of modulus one, so one can choose $w_i\in\{x_i,y_i\}$ such that $W=(w_i)_{i\in S}$ has $\vol(W)\ge2^{-s}\vol(V)$. As $r$ is real, \eqref{eq:constraints} places each $rw_i$ in an interval of length $2\varepsilon_i/a$. The density of $rW$ is at most $(2\pi)^{-s/2}/\vol(W)$. In both cases the probability is at most a constant depending only on $k$ times $(\prod_{i\in S}\varepsilon_i/D(S))^{\beta}$; for $S=\emptyset$ this is trivial. The removal estimate and $D([k])=R^{-k(k-1)/2}\Delta([k])$ finish the proof.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+\phantomsection\label{nt:shells}By \cref{lem:rot} it suffices to bound $\PP(\Fv_{M'})$. Let $\gamma=\norm G/\sqrt n$, so that $\norm A\le\gamma+L$, and write $U(B)=K_k(2(B+1))^{\theta}\Pi$ for the bound of \cref{lem:row}. There are absolute constants $b>0$ and $B_0\ge1$ such that for $B\ge B_0$,
+\[
+\PP\bigl\{\norm H>B\sqrt n/2\bigr\}\le e^{-bB^2n}.
+\]
+Indeed, by the usual net argument (compare~\cite{RV}), for $n\ge2$ take $1/4$-nets of the unit spheres, of cardinality at most $9^{2n}$. If $\norm H>B\sqrt n/2$ then $\abs{y^*Hx}>B\sqrt n/4$ for some pair $x,y$ from the nets, and each $y^*Hx$ is a standard Gaussian variable, real or complex with the entries of $H$; in the real case use real nets. For $n=1$ there is nothing to prove.
+
+Let $\varphi_\kappa$ be the density of a row with variance $\kappa$. Then $\varphi_1(r)/\varphi_2(r)=2^{\beta n/2}\exp(-\beta\norm r^2/4)$, which on the set $\norm r>B\sqrt n/2$ is at most $e^{-bB^2n}$, after decreasing $b$ and increasing $B_0$ if necessary. If $B<\gamma\le2B$ then $\norm A\le2B+L$ and at least one of $\norm H>B\sqrt n/2$ and $\norm r>B\sqrt n/2$ holds. In the first case apply \cref{lem:row} with $\kappa=1$ and integrate over $H$. In the second case replace $\varphi_1$ by $\varphi_2$ at the cost of the factor $e^{-bB^2n}$ and apply \cref{lem:row} with $\kappa=2$. Hence
+\[
+\PP\bigl(\Fv_{M'}\cap\{B<\gamma\le2B\}\bigr)\le2e^{-bB^2n}\,U(2B+L),
+\]
+and similarly $\PP(\Fv_{M'}\cap\{\gamma\le B_0\})\le U(B_0+L)$. Now $2(2B+L+1)\le2(1+L)(2B+1)$. Summing over $B=2^jB_0$, $j\ge0$, the exponential factors dominate the power of $B$ uniformly in $n\ge1$, so $\PP(\Fv_{M'})\le C(k)(1+L)^{\theta}\,\Pi$.
+
+For $k\ge2$ the constant obtained in this way satisfies $\log C_k=O(k^2\log k)$. Indeed, in the proof of \cref{lem:row} the removals cost at most $(2k^2/a)^{\beta k}$ and the density bounds at most a further factor $e^{O(k\log k)}$, so that $\log K_k=O(k\log k)$. In the sum over $B$ one has $(2B+1)^{\theta}\le(3B)^{\theta}$ and $B^{\theta}e^{-bB^2n}\le(\theta/b)^{\theta/2}e^{-bB^2/2}$, so the sum is at most $e^{O(k^2\log k)}$.
+\end{proof}
+
+\section{Lower bounds}\label{sec:lower}
+\subsection{Proof of \texorpdfstring{\cref{thm:lower}}{the lower bound}}
+\phantomsection\label{nt:low}Write $\KK=\RR$ in the real case and $\KK=\CC$ in the complex case. Let $A=(G+M)/\sqrt n=LJ+E$, where $E=G/\sqrt n$ if $M=L\sqrt n\,J$, and $E=G/\sqrt n-J$ if $M=0$ and $L=1$. Fix $\tau>0$ with $\sqrt2\,n\tau\le1/4$. On the box of matrices whose entries have real and imaginary parts in $[-\tau,\tau]$, the density of $E$ is bounded below by a constant depending only on $n$, and $\norm E\le1/4$.
+
+\phantomsection\label{nt:Y}Let $Y$ consist of the first $n-1$ rows of $E$ and let $y$ be its last row. Then $\det(zI-A)=L^n\chi(z/L)$, where $\chi(t)=\det(tI-J-E/L)$ is monic of degree $n$. Expanding along the last row,
+\[
+\chi(t)=P_0(t;Y/L)-\sum_{l=1}^n\frac{y_l}{L}\,\Gamma_l(t;Y/L),
+\]
+where $P_0$ is the determinant with last row $(0,\ldots,0,t)$ and $\Gamma_l$ are the cofactors of the last row. One checks that $P_0(t;0)=t^n$ and $\Gamma_l(t;0)=t^{l-1}$. Hence, writing $\chi(t)=t^n+\sum_{m<n}c_mt^m$, the coefficient vector is $c=p_0(Y/L)-\Theta(Y/L)\,y^{T}/L$ with polynomial maps $p_0,\Theta$ such that $p_0(0)=0$ and $\Theta(0)=I$. Choose $\tau_Y\le\tau$ so small that $\abs{\det\Theta}\in[1/2,2]$ and $\norm{\Theta^{-1}}\le2$ when the entries of $Y$ lie in the box of size $\tau_Y$. For such $Y$ the map $y\mapsto c$ is affine and invertible, and $dy=L^{\beta n}\abs{\det\Theta}^{-\beta}dc$, where $dy$ and $dc$ are Lebesgue measures on $\KK^n$. If moreover $\tau_Y$ and $\eta_1>0$ are small, then every $c$ with $\max_m\abs{c_m}\le\eta_1/L$ comes from a row $y$ in the box of size $\tau$. Consequently, for any set $\Omega$ of coefficient vectors with $\max_m\abs{c_m}\le\eta_1/L$,
+\begin{equation}\label{eq:pushforward}
+\PP\{E\text{ lies in the box and }c\in\Omega\}\ge c'\,L^{\beta n}\abs\Omega,
+\end{equation}
+where $c'>0$ depends on $n$ and $\abs\Omega$ is the volume.
+
+We turn to the singular values. For $E$ in the box and $\abs{z_i}\le1/4$, Weyl's inequality gives that all singular values of $A-z_iI$ except the smallest are at least $L-1/2\ge L/2$. Therefore
+\[
+\smin(A-z_iI)\le\frac{\abs{\det(A-z_iI)}}{(L/2)^{n-1}}=2^{n-1}L\,\abs{\chi(z_i/L)}.
+\]
+\phantomsection\label{nt:ti}Put $t_i=z_i/L$ and $\varepsilon_i'=2^{1-n}\varepsilon_i/n$. If $\abs{\chi(t_i)}\le\varepsilon_i'/L$ then $\smin(A-z_iI)\le\varepsilon_i/n$, that is $X(z_i)\le\varepsilon_i$.
+
+\phantomsection\label{nt:ip}It remains to bound from below the volume of the set $\Omega$ of $c$ with $\max_m\abs{c_m}\le\eta_1/L$ and $\abs{\chi(t_i)}\le\varepsilon_i'/L$ for all $i$. For numbers $w_i$ let $I[w]$ be the polynomial of degree less than $k$ with $I[w](t_i)=w_i$, and for a function $f$ let $I[f]$ interpolate the values $f(t_i)$. Split $\chi=\chi_{\mathrm{hi}}+\chi_{\mathrm{lo}}$, where $\chi_{\mathrm{hi}}(t)=t^n+\sum_{k\le m<n}c_mt^m$ and $\chi_{\mathrm{lo}}$ has degree less than $k$. With $w_i=\chi(t_i)$ we have $\chi_{\mathrm{lo}}=I[w]-I[\chi_{\mathrm{hi}}]$. Take $\abs{w_i}\le\varepsilon_i'/L$ and $\abs{c_m}\le\eta_2/L$ for $m\ge k$, with $\eta_2\le\min(\eta_1,1)$. We check that the coefficients of $\chi_{\mathrm{lo}}$ are at most $\eta_1/L$ when $\eta$ is small.
+
+First, $I[w](t)=\sum_iw_i\prod_{j\ne i}(t-t_j)/(t_i-t_j)$, the coefficients of each numerator are at most $2^{k-1}$, and $\prod_{j\ne i}\abs{t_i-t_j}=L^{1-k}\prod_{j\ne i}\abs{z_i-z_j}$. By \eqref{eq:range}, the coefficients of $I[w]$ are at most $k2^{k-1}\eta/L$. Second, for $m\ge k$ the polynomial $I[t^m]$ is the remainder of $t^m$ on division by $\omega(t)=\prod_j(t-t_j)$. The coefficients of $\omega(t)-t^k$ are at most $2^k\eta/L$, and by induction on $m\le n$ the coefficients of the remainder are at most a constant, depending on $n$ and $k$, times $\eta/L$. Hence the coefficients of $I[\chi_{\mathrm{hi}}]$ are $O(\eta/L)$, which proves the claim.
+
+In the complex case the map $(w,(c_m)_{m\ge k})\mapsto c$ is affine, with $w=\Vm(c_0,\ldots,c_{k-1})^{T}$ plus a term depending on $(c_m)_{m\ge k}$, where $\Vm=(t_i^m)_{i\le k,\,0\le m<k}$. Its Vandermonde determinant has modulus
+\[
+\prod_{i<j}\abs{t_i-t_j}=L^{-k(k-1)/2}\Delta([k]).
+\]
+Therefore
+\[
+\abs\Omega\ge\abs{\det\Vm}^{-\beta}\,\bigl\lvert\{w:\abs{w_i}\le\varepsilon_i'/L\}\bigr\rvert\,\bigl\lvert\{(c_m)_{m\ge k}:\abs{c_m}\le\eta_2/L\}\bigr\rvert\ge c''\,\frac{L^{\beta k(k-1)/2}}{\Delta([k])^{\beta}}\prod_{i=1}^k\Bigl(\frac{\varepsilon_i}{L}\Bigr)^{\beta}L^{-\beta(n-k)} .
+\]
+In the real case the coefficients are real, $w_i$ is real when $t_i$ is real, and a pair $t_j=\overline{t_i}$ carries $w_j=\overline{w_i}$. We use $w_i$ for the real nodes and $(\operatorname{Re}w_i,\operatorname{Im}w_i)$ for each pair as coordinates, together with $(c_m)_{m\ge k}$. The change of variables from these coordinates to $c$ then has Jacobian $2^{q}/\abs{\det\Vm}$, where $q$ is the number of pairs, and a disc of radius $\varepsilon_i'/L$ has area $\pi(\varepsilon_i'/L)^2$, which accounts for both tolerances of the pair. So the same lower bound holds. Combining it with \eqref{eq:pushforward}, the powers of $L$ add up to $L^{\beta k(k-1)/2}$, and \cref{thm:lower} follows.\qed
+
+\subsection{The limit for matrices of order \texorpdfstring{$k$}{k}}\label{sec:lead}
+\phantomsection\label{nt:lead}For $n=k$ the small-tolerance behaviour can be written as an integral, which we use in the numerical illustrations. We take $n=k$ and $M=L\sqrt k\,J$ with $L\ge0$, for distinct shifts $z_1,\ldots,z_k$ which are real in the real case. Let $Y$ now denote the first $k-1$ rows of $G$ and $y$ its last row, with density $\varphi$. The function $f_i(y)=\det(G+M-z_i\sqrt k\,I)$ is affine in $y$, so $f(y)=(f_1(y),\ldots,f_k(y))$ equals $\Bm(y-y_0)$, where the matrix $\Bm=\Bm(Y)$ consists of cofactors and $y_0=y_0(Y)$ is defined when $\det\Bm\ne0$. For almost every $Y$ this holds: the determinant is a polynomial in $Y$, and when the first $k-1$ rows of $G+M$ are those of $\sqrt k\,J$ it is a nonzero multiple of a Vandermonde determinant. Let $N_i=N_i(Y)$ be the product of the $k-1$ largest singular values of $G+M-z_i\sqrt k\,I$ at $y=y_0$, and let $\varpi_1=2$, $\varpi_2=\pi$.
+
+\begin{lemma}\label{lem:lead}\phantomsection\label{nt:leadl}
+In this setting,
+\[
+\liminf_{\varepsilon\to0}\varepsilon^{-\beta k}\,\PP\{X(z_i)\le\varepsilon\ \forall i\}\ge F:=\Bigl(\frac{\varpi_\beta}{k^{\beta/2}}\Bigr)^{k}\,\EE_Y\Bigl[\varphi(y_0)\,\frac{\prod_iN_i^{\beta}}{\abs{\det\Bm}^{\beta}}\Bigr].
+\]
+\end{lemma}
+\begin{proof}
+For fixed $Y$ substitute $y=y_0+(\varepsilon/\sqrt k)\Bm^{-1}w$, so that $f_i=(\varepsilon/\sqrt k)w_i$ and $dy=(\varepsilon/\sqrt k)^{\beta k}\abs{\det\Bm}^{-\beta}dw$. If $P_i(y)$ denotes the product of the $k-1$ largest singular values of $G+M-z_i\sqrt k\,I$, then $\smin=\abs{f_i}/P_i$, so $X(z_i)\le\varepsilon$ means $\abs{w_i}\le P_i(y)$. As $\varepsilon\to0$, $P_i(y)\to N_i$ and $\varphi(y)\to\varphi(y_0)$. Fatou's lemma and the fact that $\{w_i:\abs{w_i}\le N_i\}$ has measure $\varpi_\beta N_i^{\beta}$ give the claim.
+\end{proof}
+
+By \cref{lem:lead,thm:main}, $F\le C_k(1+L)^{\theta}\Delta([k])^{-\beta}$.
+
+\section{Open problems}\label{sec:open}
+\paragraph{\textit{Mesoscopic separation.}} For $M=0$ and $\abs{z_i}<1$ the eigenvalues of $G/\sqrt n$ have spacing of order $n^{-1/2}$, and one expects the events at shifts with $\abs{z_i-z_j}\gg n^{-1/2}$ to be nearly independent; Han~\cite[Remark~1.8]{Han} raises this for two shifts. Is it true that
+\[
+\PP\{X(z_i)\le\varepsilon_i\ \forall i\}\le C_k\Bigl(\frac{\prod_i\varepsilon_i}{\prod_{i<j}\min(1,\sqrt n\,\abs{z_i-z_j})}\Bigr)^{\beta}
+\]
+uniformly in $n$? \Cref{lem:interp} only uses $\norm A$, and its volume bound, of the order of the product of the distances $\abs{z_i-z_j}$, is the best possible for a general matrix; an improvement has to show that for typical $H$ the vectors $v_i$ are far from parallel as soon as $\abs{z_i-z_j}\gg n^{-1/2}$. For complex matrices with independent entries, approximate independence with a polynomially small error at mesoscopic separations is known for shifts near the edge $\abs z=1$ of the spectrum from~\cite[Proposition~3.8]{CEX}, and in the bulk, for matrices with a Gaussian component, from~\cite[Lemma~10.4]{CL}; see also~\cite[Remark~1.11]{Han}.
+
+\paragraph{\textit{Subgaussian entries.}} Does \eqref{eq:main}, with an added error $e^{-cn}$, hold for $k\ge3$ with independent subgaussian entries? Han's theorems~\cite{Han} give this for $k=2$ and $M=0$, at real shifts of real matrices and in his complex model. The proof above uses orthogonal invariance in \cref{lem:rot} and the density of a row in \cref{lem:row}. For general entries both have to be replaced by anti-concentration for $rV$, which depends on the arithmetic structure of the whole span of the $v_i$, as for a single vector in~\cite{RV}.
+
+\paragraph{\textit{Uniform lower bounds.}} Find lower bounds matching \cref{thm:main} with constants independent of $n$, for instance for $M=0$ and shifts in the unit disc at separation at most $n^{-1/2}$. The proof of \cref{thm:lower} confines the whole matrix to a small box, an event whose probability is exponentially small in $n^2$.
+
+\paragraph{\textit{Normal deformations.}} The factor $(1+L)^{\theta}$ is attained by a Jordan block. Can it be removed when $M$ is normal? It can when $M$ is a multiple of the identity, since this amounts to translating all shifts. In general the proof sees $M$ only through $\norm A$, which enters \cref{lem:interp} through $R$, and normality of $M$ is lost after adding $G$.
+
+\paragraph{\textit{Constants.}} The proof gives $\log C_k=O(k^2\log k)$ for $k\ge2$ (\cref{sec:row}). What is the order of growth of the best constant? The term $k^2\log k$ comes from integrating $B^{\theta}$ against the Gaussian tail of $\norm G/\sqrt n$ when $n$ is small compared with $k^2$.
+
+\section{Numerical illustrations}\label{sec:num}
+\phantomsection\label{nt:num}The figures show Monte Carlo computations. They illustrate the statements and are not part of any proof. Matrices were sampled with NumPy, and $X(z)$ was computed from the smallest eigenvalue of $Z^*Z$ with $Z=G+M-z\sqrt n\,I$, by a closed formula when $n=2$. Error bars show one standard error, and points based on fewer than $25$ events are omitted.
+
+\Cref{fig:three,fig:two} treat $M=0$. For three real shifts of real matrices the joint probability divided by $\varepsilon^3$ lies between $0.5$ and $0.8$ for $\varepsilon\le0.2$, for $n=3,6,12$. For two shifts of complex matrices the joint probability divided by $\varepsilon^4$ lies between $0.38$ and $0.76$ for $\varepsilon\le0.2$ and the same values of $n$, at the sampled points with at least $25$ events. \Cref{fig:sep} varies the separation $\delta=\abs{z_1-z_2}$ of two shifts $\pm\delta/2$. Over intermediate $\delta$ the probability behaves like $\varepsilon^{2\beta}/\delta^{\beta}$, and as $\delta\to0$ it levels off, as the two events merge.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_three_real.pdf}
+\caption{Real matrices, $M=0$, shifts $-1/2,0,1/2$. Samples: $8\cdot10^6$ $(n=3)$, $4\cdot10^6$ $(n=6)$, $2\cdot10^6$ $(n=12)$. Left, the probability that $X(z)\le\varepsilon$ at all three shifts; right, the same divided by $\varepsilon^3$.}
+\label{fig:three}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_two_complex.pdf}
+\caption{Complex matrices, $M=0$, shifts $\pm1/2$, with $n=3,6,12$ and $4\cdot10^6$, $2\cdot10^6$, $10^6$ samples. Left, the joint probability; right, the same divided by $\varepsilon^4$.}
+\label{fig:two}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_separation.pdf}
+\caption{The joint probability at the shifts $\pm\delta/2$, $M=0$, against $\delta$, for $n=2$ $(2\cdot10^7$ samples$)$ and $n=6$ $(2\cdot10^6)$. The dashed lines are $0.3\,\varepsilon^{2\beta}/\min(1,\delta)^{\beta}$, drawn for $\delta\ge2\varepsilon$.}
+\label{fig:sep}
+\end{figure}
+
+\Cref{fig:norm,fig:cluster} show the integral $F$ of \cref{lem:lead} for $n=k$, computed with $10^6$ samples of $Y$. In \cref{fig:norm} we take $M=L\sqrt k\,J$ and $k$ shifts equally spaced in $[-1/4,1/4]$. From $L=64$ to $L=128$ the values grow by the factors $2$ and $4$ for $k=2$ (real and complex), $8$ and $64$ for $k=3$, and $64$ and $4096$ for $k=4$, up to Monte Carlo error, in agreement with the exponent $\theta=\beta k(k-1)/2$ of \cref{thm:main,thm:lower}. The crosses are direct estimates of $\varepsilon^{-2\beta}\PP\{X(z_1),X(z_2)\le\varepsilon\}$ with $4\cdot10^7$ samples, with $\varepsilon=0.02$ (real) and $0.04$ (complex). They agree with $F$ within $2$ per cent for $L\le8$ in the real case and within sampling error for $L\le4$ in the complex case; for larger $L$ the fixed $\varepsilon$ is outside the range \eqref{eq:range} in which the limit is approached. In \cref{fig:cluster}, $M=0$ and the shifts are equally spaced in $[-h,h]$; for small $h$ the values follow $h^{-\theta}$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_norm.pdf}
+\caption{The integral $F$ against $L$ for $M=L\sqrt k\,J$, $n=k=2,3,4$. Dashed: multiples of $L^{\beta k(k-1)/2}$. Crosses: direct sampling for $k=2$.}
+\label{fig:norm}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cluster.pdf}
+\caption{The integral $F$ against the half-width $h$ of the set of shifts, for $M=0$ and $n=k=2,3,4$. Dashed: multiples of $h^{-\beta k(k-1)/2}$.}
+\label{fig:cluster}
+\end{figure}
+
+\Cref{fig:meso} concerns the first open problem. It shows the joint probability at two shifts divided by the square of the probability at one of them (the average of the two), against $t=\sqrt n\,\abs{z_1-z_2}$, with $\varepsilon=0.2$ (real) and $0.4$ (complex), for $n=4,8,16,32,64$ and between $2\cdot10^6$ and $8\cdot10^4$ samples. The ratio depends little on $n$, is close to $1$ for $t\ge4$, and stays below $1.2\max(1,t^{-1})$ in the real and $1.6\max(1,t^{-2})$ in the complex case.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_meso.pdf}
+\caption{The ratio of the joint probability to the square of the one-shift probability against $t=\sqrt n\,\abs{z_1-z_2}$.}
+\label{fig:meso}
+\end{figure}
+
+\Cref{fig:pseudo} shows level lines of $\smin((G+M)/\sqrt n-z)$ for one complex Gaussian matrix of order $6$, without and with a Jordan block. \Cref{fig:area} estimates the two moments of \cref{prop:area} for $M=0$, $r=1/2$ and $n=2,4,8$, with $2\cdot10^7$, $8\cdot10^6$ and $4\cdot10^6$ samples. The first moment divided by $\varepsilon^2$ is nearly constant for small $\varepsilon$. The second moment divided by $\varepsilon^4$ grows as $\varepsilon$ decreases, at a rate compatible with $\log(1/\varepsilon)$; for the smallest $\varepsilon$ the sampling error is large, and points with relative error above $0.3$ are omitted.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pseudospectrum.pdf}
+\caption{Level lines $\smin((G+M)/\sqrt n-z)=10^{-2.5},10^{-2},10^{-1.5},10^{-1},10^{-0.5}$ for one complex matrix with $n=6$, for $M=0$ (left) and $M=2\sqrt n\,J$ (right); crosses mark eigenvalues.}
+\label{fig:pseudo}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_area.pdf}
+\caption{Estimates of $\EE\abs{\Lambda_\varepsilon\cap D_r}/\varepsilon^2$ (left) and $\EE\abs{\Lambda_\varepsilon\cap D_r}^2/\varepsilon^4$ (right) for complex matrices, $M=0$, $r=1/2$.}
+\label{fig:area}
+\end{figure}
+
+\clearpage
+\section*{Code and data availability}
+No computer code is used in the proofs. The source files, the compiled paper, and the programs and numerical values behind \cref{sec:num} are at \url{https://github.com/yspennstate/small-ball-least-singular-value-several-shifts}. The research project in which this work was done uses Math Brain (\url{https://github.com/yspennstate/math-brain-public}).
+
+\section*{Acknowledgments}
+This work was done with AI agents, OpenAI Codex and Claude (Anthropic), in a research project that uses Math Brain~\cite{MathBrainRepo} and the Brain framework~\cite{BrainFramework}; see also the Math Brain paper~\cite{MathBrainPaper}. The author thanks Yi Han, whose paper~\cite{Han} raises the case of nonreal shifts of a real matrix.
+
+\section*{Funding}
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711). It was also supported by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19 and ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital. Convex Nexus Capital is included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper is part of a research project on AI systems working on open problems in mathematics. The author chose the project, its goals and its list of problems, from which the question of a joint estimate at several shifts was taken, and directed the work of the agents. Known before this work are the one-shift estimates, due among others to Edelman~\cite{Ede}, Sankar, Spielman and Teng~\cite{SST} and Rudelson and Vershynin~\cite{RV}, and the two-shift estimates of Han~\cite{Han}. The contribution of this paper is the estimate at any number of shifts for Gaussian matrices with a deterministic mean, the lower bounds and the consequences stated above.
+
+The roles of the agents were as follows. Proof drafting: an OpenAI Codex agent (model gpt-6.3-astra) developed the proof of the upper bound and wrote it out. Checking: Claude (Anthropic) agents checked that proof line by line. Manuscript: a further Claude agent (Claude Sonnet 5.6) derived every step again, added the lower bounds and the consequences, searched the literature, compared the bibliography with the records of arXiv and the publishers, wrote and ran the programs for \cref{sec:num}, and drafted the manuscript. Further Claude agents checked the draft against the cited papers and revised the manuscript. The numerical computations are illustrations only; their sample sizes are stated in \cref{sec:num}. No proof assistant was used. The human author directed and authorized the release of this paper, stands behind every mathematical claim, citation and any remaining error, and assumes full and sole scholarly responsibility.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem[BGKS20]{BGKS20} J.~Banks, J.~Garza-Vargas, A.~Kulkarni and N.~Srivastava, \emph{Pseudospectral shattering, the sign function, and diagonalization in nearly matrix multiplication time}, Found.\ Comput.\ Math.\ 23 (2023), 1959--2047. \url{https://doi.org/10.1007/s10208-022-09577-5}; \url{https://arxiv.org/abs/1912.08805}.
+
+\bibitem[BGKS24]{BGKS24} J.~Banks, J.~Garza-Vargas, A.~Kulkarni and N.~Srivastava, \emph{Overlaps, eigenvalue gaps, and pseudospectrum under real Ginibre and absolutely continuous perturbations}, Ann.\ Inst.\ Henri Poincar\'e Probab.\ Stat.\ 60 (2024), no.~4, 2736--2766. \url{https://doi.org/10.1214/23-AIHP1400}; \url{https://arxiv.org/abs/2005.08930}.
+
+\bibitem[BKMS21]{BKMS} J.~Banks, A.~Kulkarni, S.~Mukherjee and N.~Srivastava, \emph{Gaussian regularization of the pseudospectrum and Davies' conjecture}, Comm.\ Pure Appl.\ Math.\ 74 (2021), no.~10, 2114--2131. \url{https://doi.org/10.1002/cpa.22017}; \url{https://arxiv.org/abs/1906.11819}.
+
+\bibitem[BD20]{BD} P.~Bourgade and G.~Dubach, \emph{The distribution of overlaps between eigenvectors of Ginibre matrices}, Probab.\ Theory Related Fields 177 (2020), 397--464. \url{https://doi.org/10.1007/s00440-019-00953-x}; \url{https://arxiv.org/abs/1801.01219}.
+
+\bibitem[CM98]{CM} J.~T.~Chalker and B.~Mehlig, \emph{Eigenvector statistics in non-Hermitian random matrix ensembles}, Phys.\ Rev.\ Lett.\ 81 (1998), 3367--3370. \url{https://doi.org/10.1103/PhysRevLett.81.3367}.
+
+\bibitem[CES20]{CES20} G.~Cipolloni, L.~Erd\H{o}s and D.~Schr\"oder, \emph{Optimal lower bound on the least singular value of the shifted Ginibre ensemble}, Probab.\ Math.\ Phys.\ 1 (2020), 101--146. \url{https://doi.org/10.2140/pmp.2020.1.101}; \url{https://arxiv.org/abs/1908.01653}.
+
+\bibitem[CES22]{CES22} G.~Cipolloni, L.~Erd\H{o}s and D.~Schr\"oder, \emph{On the condition number of the shifted real Ginibre ensemble}, SIAM J.\ Matrix Anal.\ Appl.\ 43 (2022), no.~3, 1469--1487. \url{https://doi.org/10.1137/21M1424408}; \url{https://arxiv.org/abs/2105.13719}.
+
+\bibitem[CEX23]{CEX} G.~Cipolloni, L.~Erd\H{o}s and Y.~Xu, \emph{Universality of extremal eigenvalues of large random matrices}, arXiv:2312.08325, 2023. \url{https://arxiv.org/abs/2312.08325}.
+
+\bibitem[CL25]{CL} G.~Cipolloni and B.~Landon, \emph{Maximum of the characteristic polynomial of i.i.d.\ matrices}, Comm.\ Pure Appl.\ Math.\ 78 (2025), no.~9, 1703--1782. \url{https://doi.org/10.1002/cpa.22250}; \url{https://arxiv.org/abs/2405.05045}.
+
+\bibitem[Ede88]{Ede} A.~Edelman, \emph{Eigenvalues and condition numbers of random matrices}, SIAM J.\ Matrix Anal.\ Appl.\ 9 (1988), no.~4, 543--560. \url{https://doi.org/10.1137/0609045}.
+
+\bibitem[EJ24]{EJ} L.~Erd\H{o}s and H.~C.~Ji, \emph{Wegner estimate and upper bound on the eigenvalue condition number of non-Hermitian random matrices}, Comm.\ Pure Appl.\ Math.\ 77 (2024), no.~9, 3785--3840. \url{https://doi.org/10.1002/cpa.22201}; \url{https://arxiv.org/abs/2301.04981}.
+
+\bibitem[Fyo18]{Fyo} Y.~V.~Fyodorov, \emph{On statistics of bi-orthogonal eigenvectors in real and complex Ginibre ensembles: combining partial Schur decomposition with supersymmetry}, Comm.\ Math.\ Phys.\ 363 (2018), 579--603. \url{https://doi.org/10.1007/s00220-018-3163-3}; \url{https://arxiv.org/abs/1710.04699}.
+
+\bibitem[Han24]{HanS} Y.~Han, \emph{Small ball probability for multiple singular values of symmetric random matrices}, arXiv:2405.04999v2, 2024. \url{https://arxiv.org/abs/2405.04999}.
+
+\bibitem[Han25a]{Han} Y.~Han, \emph{Simplicity of singular value spectrum of random matrices and two-point quantitative invertibility}, arXiv:2502.13819v2, 2025. \url{https://arxiv.org/abs/2502.13819v2}.
+
+\bibitem[Han25b]{HanB} Y.~Han, \emph{Repeated singular values of a random symmetric matrix and decoupled singular value estimates}, arXiv:2504.15992, 2025. \url{https://arxiv.org/abs/2504.15992}.
+
+\bibitem[HanT]{HanT} Y.~Han, \emph{Multi-point estimate for combinatorial random matrices}, abstract, Frontiers in Stochastic Analysis, 2025, p.~4. \url{https://fisa2025.weebly.com/uploads/5/8/8/2/58824981/2025fisa-schedule-abstracts.pdf}.
+
+\bibitem[JSS21]{JSS} V.~Jain, A.~Sah and M.~Sawhney, \emph{On the real Davies' conjecture}, Ann.\ Probab.\ 49 (2021), no.~6, 3011--3031. \url{https://doi.org/10.1214/21-AOP1522}; \url{https://arxiv.org/abs/2005.08908}.
+
+\bibitem[RV08]{RV} M.~Rudelson and R.~Vershynin, \emph{The Littlewood--Offord problem and invertibility of random matrices}, Adv.\ Math.\ 218 (2008), 600--633. \url{https://doi.org/10.1016/j.aim.2008.01.010}.
+
+\bibitem[SST06]{SST} A.~Sankar, D.~A.~Spielman and S.-H.~Teng, \emph{Smoothed analysis of the condition numbers and growth factors of matrices}, SIAM J.\ Matrix Anal.\ Appl.\ 28 (2006), no.~2, 446--476. \url{https://doi.org/10.1137/S0895479803436202}.
+
+\bibitem[SS22]{SS} M.~Shcherbina and T.~Shcherbina, \emph{The least singular value of the general deformed Ginibre ensemble}, J.\ Stat.\ Phys.\ 189 (2022), article no.~30. \url{https://doi.org/10.1007/s10955-022-02989-1}; \url{https://arxiv.org/abs/2204.06026}.
+
+\bibitem[Sni02]{Sni} P.~\'Sniady, \emph{Random regularization of Brown spectral measure}, J.\ Funct.\ Anal.\ 193 (2002), 291--313. \url{https://doi.org/10.1006/jfan.2001.3935}.
+
+\bibitem[TV10]{TV} T.~Tao and V.~Vu, \emph{Smooth analysis of the condition number and the least singular value}, Math.\ Comp.\ 79 (2010), no.~272, 2333--2352. \url{https://doi.org/10.1090/S0025-5718-2010-02396-8}; \url{https://arxiv.org/abs/0805.3167}.
+
+\bibitem[MB1]{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: description of the method}, 2026. \url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem[MB2]{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, November 2026. \url{https://doi.org/10.5281/zenodo.24156239}; repository \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}.
+
+\bibitem[BF]{BrainFramework} Y.~Shmalo, \emph{Brain Framework: description of the method}, 2026. \url{https://github.com/yspennstate/brain-framework-public}.
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\label{sec:notation}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.20}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.44\textwidth} >{\raggedright\arraybackslash}p{0.12\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} @{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} & \textbf{Definition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+$n$, $G$, $\beta$ & Order of the matrix; matrix with independent standard Gaussian entries; $1$ (real) or $2$ (complex) & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:setup]{p.~\pageref*{nt:setup}}} \\
+$X_1$, $X_2$ & Real Gaussian variables forming a complex entry & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:setup]{p.~\pageref*{nt:setup}}} \\
+$M$, $L$, $\norm{\cdot}$, $I$ & Deterministic matrix; bound with $\norm M\le L\sqrt n$; operator (or Euclidean) norm; identity & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:setup]{p.~\pageref*{nt:setup}}} \\
+$\smin$, $X(z)$ & Least singular value; $\sqrt n\,\smin(G+M-z\sqrt n\,I)$ & \mbox{\cref{sec:intro}} & (\ref*{eq:X}), \mbox{\hyperref[eq:X]{p.~\pageref*{eq:X}}} \\
+$A$, $\lambda_1$, $\lambda_2$, $C$, $c$ & In Han's estimates as quoted: matrix, shifts, constants & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:han]{p.~\pageref*{nt:han}}} \\
+$k$, $[k]$, $z_i$, $\varepsilon_i$ & Number of shifts; $\{1,\ldots,k\}$; shifts; tolerances & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:Delta]{p.~\pageref*{nt:Delta}}} \\
+$S$, $\rho_{ij}$, $\Delta(S)$ & Set of indices; $\min(1,\abs{z_i-z_j})$; product of $\rho_{ij}$ over pairs of $S$ & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:Delta]{p.~\pageref*{nt:Delta}}} \\
+$\theta$, $C_k$ & $\beta k(k-1)/2$; constant of \cref{thm:main} & \mbox{\cref{sec:intro}} & Thm.~\ref*{thm:main}, \mbox{\hyperref[eq:main]{p.~\pageref*{eq:main}}} \\
+$J$ & Nilpotent Jordan block & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:lower]{p.~\pageref*{nt:lower}}} \\
+$\eta$, $c$ & Constants of \cref{thm:lower} & \mbox{\cref{sec:intro}} & Thm.~\ref*{thm:lower}, \mbox{\hyperref[nt:eta]{p.~\pageref*{nt:eta}}} \\
+$Z$, $\Delta_Z$ & Set of nonreal shifts; its distance product with conjugates & \mbox{\cref{sec:cons}} & Cor.~\ref*{cor:real}, \mbox{\hyperref[nt:Z]{p.~\pageref*{nt:Z}}} \\
+$p$, $C_{k,p}$, $t$, $\ind$ & Moment exponent; constant of \cref{cor:moments}; integration variable; indicator & \mbox{\cref{sec:cons}} & Cor.~\ref*{cor:moments}, \mbox{\hyperref[nt:mom]{p.~\pageref*{nt:mom}}} \\
+$A_0$, $\sigma$ & Deterministic matrix and noise level in smoothed analysis & \mbox{\cref{sec:cons}} & Rem.~\ref*{rem:smoothed}, \mbox{\hyperref[nt:sm]{p.~\pageref*{nt:sm}}} \\
+$\Lambda_\varepsilon$, $D_r$, $\abs{\cdot}$ & Pseudospectrum; disc of radius $r$; Lebesgue measure or modulus & \mbox{\cref{sec:cons}} & Sec.~\ref*{sec:cons}, \mbox{\hyperref[nt:area]{p.~\pageref*{nt:area}}} \\
+$C_r$, $c_{n,r}$, $\varepsilon_0$, $d$, $\ell$, $\log^+$ & Constants, radius and positive part of the logarithm in \cref{prop:area} and its proof & \mbox{\cref{sec:cons}} & Prop.~\ref*{prop:area}, \mbox{\hyperref[nt:prop]{p.~\pageref*{nt:prop}}} \\
+$a$, $\Ev_M$, $\Fv_M$ & $1/(16k)$; the event of \eqref{eq:main}; its part with large first coordinates & \mbox{\cref{sec:rot}} & Sec.~\ref*{sec:rot}, \mbox{\hyperref[nt:rot]{p.~\pageref*{nt:rot}}} \\
+$u_i$, $Z_i$ & Left singular vector; shifted matrix $G+M-z_i\sqrt n\,I$ (with $M'$ in \cref{sec:row}) & \mbox{\cref{sec:rot}} & Sec.~\ref*{sec:rot}, \mbox{\hyperref[nt:rot]{p.~\pageref*{nt:rot}}} \\
+$M'$, $Q$, $g$, $x$ & Rotated deterministic matrix; random orthogonal matrix; Gaussian vector; real or imaginary part of $u_i$ & \mbox{\cref{sec:rot}} & Lem.~\ref*{lem:rot}, \mbox{\hyperref[nt:rotp]{p.~\pageref*{nt:rotp}}} \\
+$V$, $\vol$ & Matrix with columns $v_i$; $\det(V^*V)^{1/2}$ & \mbox{\cref{sec:interp}} & Sec.~\ref*{sec:interp}, \mbox{\hyperref[nt:interp]{p.~\pageref*{nt:interp}}} \\
+$B$, $R$, $\lambda_{ij}$ & Norm bound; $2(B+1)$; $\rho_{ij}/R$ & \mbox{\cref{sec:interp}} & Sec.~\ref*{sec:interp}, \mbox{\hyperref[nt:interp]{p.~\pageref*{nt:interp}}} \\
+$d_i(S)$, $D(S)$ & Products of $\lambda_{ij}$ at one index and over all pairs & \mbox{\cref{sec:interp}} & Sec.~\ref*{sec:interp}, \mbox{\hyperref[nt:interp]{p.~\pageref*{nt:interp}}} \\
+$T$, $\alpha_j$, $w$, $\mu_T$, $p_i$ & In the proof of \cref{lem:interp}: index set, coefficients, combination, maximal weighted coefficient, polynomial & \mbox{\cref{sec:interp}} & Lem.~\ref*{lem:interp}, \mbox{\hyperref[nt:interpp]{p.~\pageref*{nt:interpp}}} \\
+$A$, $r$, $\mu$, $H$ & $(G+M')/\sqrt n$; first rows of $G$ and $M'$; other rows of $G$ & \mbox{\cref{sec:row}} & Sec.~\ref*{sec:row}, \mbox{\hyperref[nt:row]{p.~\pageref*{nt:row}}} \\
+$v_i$, $q_i$ & Unit kernel vector after deleting the first row; target of $rv_i$ & \mbox{\cref{sec:row}} & (\ref*{eq:constraints}), \mbox{\hyperref[eq:constraints]{p.~\pageref*{eq:constraints}}} \\
+$\kappa$, $K_k$, $\Pi$ & Variance of the row; constant of \cref{lem:row}; $(\prod\varepsilon_i/\Delta([k]))^\beta$ & \mbox{\cref{sec:row}} & Lem.~\ref*{lem:row}, \mbox{\hyperref[nt:rowl]{p.~\pageref*{nt:rowl}}} \\
+$s$, $x_i$, $y_i$, $w_i$, $W$ & Size of the final set; parts of $v_i$; chosen part; their matrix & \mbox{\cref{sec:row}} & Lem.~\ref*{lem:row}, \mbox{\hyperref[nt:rowp]{p.~\pageref*{nt:rowp}}} \\
+$\gamma$, $U(B)$, $b$, $B_0$, $\varphi_\kappa$ & $\norm G/\sqrt n$; row bound; absolute constants; density of a row & \mbox{\cref{sec:row}} & Sec.~\ref*{sec:row}, \mbox{\hyperref[nt:shells]{p.~\pageref*{nt:shells}}} \\
+$\KK$, $E$, $\tau$, $\tau_Y$ & Scalar field; perturbation of $LJ$; box sizes & \mbox{\cref{sec:lower}} & Sec.~\ref*{sec:lower}, \mbox{\hyperref[nt:low]{p.~\pageref*{nt:low}}} \\
+$Y$, $y$, $y_l$ & First $n-1$ rows of $E$ (in \cref{sec:lead}, first $k-1$ rows of $G$); last row and its entries & \mbox{\cref{sec:lower}} & Sec.~\ref*{sec:lower}, \mbox{\hyperref[nt:Y]{p.~\pageref*{nt:Y}}} \\
+$\chi$, $c_m$, $P_0$, $\Gamma_l$, $p_0$, $\Theta$ & Rescaled characteristic polynomial, its coefficients, and the terms of its expansion & \mbox{\cref{sec:lower}} & Sec.~\ref*{sec:lower}, \mbox{\hyperref[nt:Y]{p.~\pageref*{nt:Y}}} \\
+$\eta_1$, $\eta_2$, $\Omega$, $c'$, $c''$ & Coefficient bounds, admissible set, constants & \mbox{\cref{sec:lower}} & (\ref*{eq:pushforward}), \mbox{\hyperref[eq:pushforward]{p.~\pageref*{eq:pushforward}}} \\
+$t_i$, $\varepsilon_i'$, $w_i$ & $z_i/L$; rescaled tolerance; value $\chi(t_i)$ & \mbox{\cref{sec:lower}} & Sec.~\ref*{sec:lower}, \mbox{\hyperref[nt:ti]{p.~\pageref*{nt:ti}}} \\
+$I[\cdot]$, $\chi_{\mathrm{hi}}$, $\chi_{\mathrm{lo}}$, $\omega$, $\Vm$, $q$ & Interpolation; parts of $\chi$; node polynomial; Vandermonde matrix; number of conjugate pairs & \mbox{\cref{sec:lower}} & Sec.~\ref*{sec:lower}, \mbox{\hyperref[nt:ip]{p.~\pageref*{nt:ip}}} \\
+$f_i$, $\Bm$, $y_0$ & Determinants as functions of the last row; cofactor matrix; their common zero & \mbox{\cref{sec:lead}} & Sec.~\ref*{sec:lead}, \mbox{\hyperref[nt:lead]{p.~\pageref*{nt:lead}}} \\
+$N_i$, $P_i$, $\varpi_\beta$, $\varphi$ & Products of the large singular values; $2$ or $\pi$; density of the last row & \mbox{\cref{sec:lead}} & Sec.~\ref*{sec:lead}, \mbox{\hyperref[nt:lead]{p.~\pageref*{nt:lead}}} \\
+$F$ & Lower limit integral & \mbox{\cref{sec:lead}} & Lem.~\ref*{lem:lead}, \mbox{\hyperref[nt:leadl]{p.~\pageref*{nt:leadl}}} \\
+$\delta$, $t$ in \cref{sec:num}, $h$ & Separation of two shifts; $\sqrt n\,\delta$; half-width of the shift set & \mbox{\cref{sec:num}} & Sec.~\ref*{sec:num}, \mbox{\hyperref[nt:num]{p.~\pageref*{nt:num}}} \\
+$\PP$, $\EE$, $\RR$, $\CC$, $\mathrm i$, $\operatorname{Re}$, $\operatorname{Im}$, $N(0,1)$, $O(\cdot)$ & Probability; expectation; real and complex numbers; imaginary unit; real and imaginary parts; standard real Gaussian law; bound up to a constant & \mbox{\cref{sec:intro}} & Sec.~\ref*{sec:intro}, \mbox{\hyperref[nt:setup]{p.~\pageref*{nt:setup}}} \\
+\end{longtable}
+\end{document}
